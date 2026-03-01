@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>理科実験グループ分けシステム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #4CAF50;
+        }
+
+        .input-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .participants-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .participant-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 5px solid #4CAF50;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .participant-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .gender-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .gender-male {
+            background: #2196F3;
+        }
+
+        .gender-female {
+            background: #E91E63;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #4CAF50;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .groups-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .group-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-top: 5px solid #4CAF50;
+            transition: transform 0.3s;
+        }
+
+        .group-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .group-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .group-icon {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .group-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .group-stats {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .group-stat {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .stat-total {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .stat-male {
+            background: #e3f2fd;
+            color: #2196F3;
+        }
+
+        .stat-female {
+            background: #fce4ec;
+            color: #e91e63;
+        }
+
+        .group-members {
+            list-style: none;
+        }
+
+        .group-members li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .group-members li:last-child {
+            border-bottom: none;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .groups-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 理科実験グループ分けシステム</h1>
+            <p>30～35名の児童を8つの実験器具グループに分けます</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 参加者登録セクション -->
+            <div class="section">
+                <h2>👥 参加者登録</h2>
+                <div class="input-form">
+                    <div class="form-group">
+                        <label for="studentName">お名前</label>
+                        <input type="text" id="studentName" placeholder="お名前を入力してください">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentGender">性別</label>
+                        <select id="studentGender">
+                            <option value="">選択してください</option>
+                            <option value="male">男子</option>
+                            <option value="female">女子</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="addParticipant()">参加登録</button>
+                </div>
+
+                <!-- CSV一括登録 -->
+                <div class="input-form">
+                    <h3 style="margin-bottom: 15px; color: #333;">📄 CSV一括登録</h3>
+                    <div class="form-group">
+                        <label for="csvFile">CSVファイルを選択</label>
+                        <input type="file" id="csvFile" accept=".csv" style="padding: 8px;">
+                        <small style="color: #666; display: block; margin-top: 5px;">
+                            フォーマット: 名前,性別（male/female）<br>
+                            例: 田中太郎,male
+                        </small>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn" onclick="importCSV()">📥 CSVを読み込む</button>
+                        <button class="btn" onclick="downloadSampleCSV()" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">📄 サンプルCSVダウンロード</button>
+                    </div>
+                </div>
+
+                <!-- 統計情報 -->
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalCount">0</div>
+                        <div class="stat-label">総参加者数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="maleCount">0</div>
+                        <div class="stat-label">男子</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="femaleCount">0</div>
+                        <div class="stat-label">女子</div>
+                    </div>
+                </div>
+
+                <!-- アラート表示エリア -->
+                <div id="alertArea"></div>
+
+                <!-- 参加者一覧 -->
+                <div id="participantsList" class="participants-list hidden">
+                    <h3>📋 参加者一覧</h3>
+                    <div id="participantsContainer"></div>
+                </div>
+            </div>
+
+            <!-- グループ分け実行セクション -->
+            <div class="section">
+                <h2>🎲 グループ分け</h2>
+                <div class="action-buttons">
+                    <button class="btn" onclick="createGroups()" id="createGroupsBtn" disabled>
+                        グループ分けを実行
+                    </button>
+                    <button class="btn btn-danger" onclick="resetAll()" id="resetBtn">
+                        すべてリセット
+                    </button>
+                    <button class="btn" onclick="exportResults()" id="exportBtn" style="display: none;">
+                        📥 グループ結果をダウンロード
+                    </button>
+                    <button class="btn" onclick="exportParticipants()" id="exportParticipantsBtn" style="display: none; background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                        📥 参加者リストをダウンロード
+                    </button>
+                </div>
+            </div>
+
+            <!-- グループ結果表示セクション -->
+            <div class="section">
+                <div id="groupsContainer" class="hidden">
+                    <h2>🔬 グループ分け結果</h2>
+                    <div id="groupsDisplay" class="groups-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // データ管理
+        let participants = [];
+        let groups = [];
+
+        // 実験器具の設定
+        const instruments = [
+            { name: '顕微鏡', icon: '🔬' },
+            { name: 'ビーカー', icon: '🧪' },
+            { name: '試験管', icon: '🧪' },
+            { name: 'メスシリンダー', icon: '📏' },
+            { name: '上皿天びん', icon: '⚖️' },
+            { name: 'ピペット', icon: '💉' },
+            { name: 'フラスコ', icon: '⚗️' },
+            { name: '気体検知管', icon: '📊' }
+        ];
+
+        // アラート表示関数
+        function showAlert(message, type = 'success') {
+            const alertArea = document.getElementById('alertArea');
+            const alertClass = `alert-${type}`;
+            alertArea.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            setTimeout(() => {
+                alertArea.innerHTML = '';
+            }, 5000);
+        }
+
+        // 参加者追加
+        function addParticipant() {
+            const nameInput = document.getElementById('studentName');
+            const genderSelect = document.getElementById('studentGender');
+            
+            const name = nameInput.value.trim();
+            const gender = genderSelect.value;
+
+            // バリデーション
+            if (!name) {
+                showAlert('お名前を入力してください。', 'error');
+                return;
+            }
+
+            if (!gender) {
+                showAlert('性別を選択してください。', 'error');
+                return;
+            }
+
+            // 重複チェック
+            if (participants.some(p => p.name === name)) {
+                showAlert('同じ名前が既に登録されています。', 'error');
+                return;
+            }
+
+            // 人数制限チェック
+            if (participants.length >= 35) {
+                showAlert('参加者数が上限（35名）に達しました。', 'error');
+                return;
+            }
+
+            // 参加者追加
+            const participant = {
+                id: Date.now(),
+                name: name,
+                gender: gender
+            };
+
+            participants.push(participant);
+            
+            // フォームリセット
+            nameInput.value = '';
+            genderSelect.value = '';
+
+            // UI更新
+            updateParticipantsList();
+            updateStats();
+            showAlert(`${name}さんが登録されました！`, 'success');
+        }
+
+        // 参加者削除
+        function removeParticipant(id) {
+            const index = participants.findIndex(p => p.id === id);
+            if (index > -1) {
+                const participant = participants[index];
+                participants.splice(index, 1);
+                updateParticipantsList();
+                updateStats();
+                showAlert(`${participant.name}さんを削除しました。`, 'warning');
+            }
+        }
+
+        // 参加者一覧更新
+        function updateParticipantsList() {
+            const container = document.getElementById('participantsContainer');
+            const listElement = document.getElementById('participantsList');
+
+            if (participants.length === 0) {
+                listElement.classList.add('hidden');
+                return;
+            }
+
+            listElement.classList.remove('hidden');
+            
+            container.innerHTML = participants.map(participant => `
+                <div class="participant-card">
+                    <div class="participant-info">
+                        <span class="gender-badge ${participant.gender === 'male' ? 'gender-male' : 'gender-female'}">
+                            ${participant.gender === 'male' ? '男子' : '女子'}
+                        </span>
+                        <span>${participant.name}</span>
+                    </div>
+                    <button class="btn btn-danger" onclick="removeParticipant(${participant.id})">削除</button>
+                </div>
+            `).join('');
+        }
+
+        // 統計更新
+        function updateStats() {
+            const total = participants.length;
+            const males = participants.filter(p => p.gender === 'male').length;
+            const females = participants.filter(p => p.gender === 'female').length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('maleCount').textContent = males;
+            document.getElementById('femaleCount').textContent = females;
+
+            // グループ分けボタンの有効化
+            const createBtn = document.getElementById('createGroupsBtn');
+            createBtn.disabled = total < 8; // 最低8名必要
+            
+            // 参加者エクスポートボタンの表示
+            const exportParticipantsBtn = document.getElementById('exportParticipantsBtn');
+            if (total > 0) {
+                exportParticipantsBtn.style.display = 'inline-block';
+            } else {
+                exportParticipantsBtn.style.display = 'none';
+            }
+        }
+        
+        // CSV一括登録
+        function importCSV() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showAlert('CSVファイルを選択してください。', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split('\n').filter(line => line.trim());
+                    
+                    let successCount = 0;
+                    let errorCount = 0;
+                    let errors = [];
+                    
+                    lines.forEach((line, index) => {
+                        // ヘッダー行をスキップ
+                        if (index === 0 && (line.includes('名前') || line.includes('name'))) {
+                            return;
+                        }
+                        
+                        const parts = line.split(',').map(p => p.trim());
+                        if (parts.length < 2) {
+                            errorCount++;
+                            errors.push(`${index + 1}行目: データが不足しています`);
+                            return;
+                        }
+                        
+                        const name = parts[0];
+                        let gender = parts[1].toLowerCase();
+                        
+                        // 性別の変換
+                        if (gender === '男' || gender === '男子' || gender === 'male' || gender === 'm') {
+                            gender = 'male';
+                        } else if (gender === '女' || gender === '女子' || gender === 'female' || gender === 'f') {
+                            gender = 'female';
+                        } else {
+                            errorCount++;
+                            errors.push(`${index + 1}行目: 性別が不正です（${parts[1]}）`);
+                            return;
+                        }
+                        
+                        // バリデーション
+                        if (!name) {
+                            errorCount++;
+                            errors.push(`${index + 1}行目: 名前が空です`);
+                            return;
+                        }
+                        
+                        // 重複チェック
+                        if (participants.some(p => p.name === name)) {
+                            errorCount++;
+                            errors.push(`${index + 1}行目: ${name}さんは既に登録されています`);
+                            return;
+                        }
+                        
+                        // 人数制限チェック
+                        if (participants.length >= 35) {
+                            errorCount++;
+                            errors.push(`${index + 1}行目: 参加者数が上限（35名）に達しました`);
+                            return;
+                        }
+                        
+                        // 参加者追加
+                        const participant = {
+                            id: Date.now() + Math.random(),
+                            name: name,
+                            gender: gender
+                        };
+                        participants.push(participant);
+                        successCount++;
+                    });
+                    
+                    // UI更新
+                    updateParticipantsList();
+                    updateStats();
+                    
+                    // 結果表示
+                    let message = `✅ ${successCount}名を登録しました。`;
+                    if (errorCount > 0) {
+                        message += `<br>⚠️ ${errorCount}件のエラーがありました。<br><small>${errors.slice(0, 3).join('<br>')}</small>`;
+                        if (errors.length > 3) {
+                            message += `<br><small>...他${errors.length - 3}件</small>`;
+                        }
+                    }
+                    showAlert(message, errorCount > 0 ? 'warning' : 'success');
+                    
+                    // ファイル入力をクリア
+                    fileInput.value = '';
+                    
+                } catch (error) {
+                    console.error('CSV読み込みエラー:', error);
+                    showAlert('CSVファイルの読み込みに失敗しました。ファイル形式を確認してください。', 'error');
+                }
+            };
+            
+            reader.onerror = function() {
+                showAlert('ファイルの読み込みに失敗しました。', 'error');
+            };
+            
+            reader.readAsText(file, 'UTF-8');
+        }
+        
+        // サンプルCSVダウンロード
+        function downloadSampleCSV() {
+            const sampleData = `名前,性別
+田中太郎,male
+佐藤花子,female
+鈴木一郎,male
+山田美咲,female
+高橋健太,male
+渡辺さくら,female
+伊藤大輔,male
+中村桜,female`;
+            
+            // BOM付きUTF-8でエクスポート（Excel対応）
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const blob = new Blob([bom, sampleData], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'サンプル名簿.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            showAlert('サンプルCSVをダウンロードしました。', 'success');
+        }
+        
+        // 参加者リストをCSVエクスポート
+        function exportParticipants() {
+            if (participants.length === 0) {
+                showAlert('参加者が登録されていません。', 'error');
+                return;
+            }
+            
+            let csvContent = '名前,性別\n';
+            
+            participants.forEach(participant => {
+                csvContent += `${participant.name},${participant.gender === 'male' ? '男子' : '女子'}\n`;
+            });
+            
+            // BOM付きUTF-8でエクスポート（Excel対応）
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const blob = new Blob([bom, csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `参加者リスト_${new Date().toLocaleDateString('ja-JP')}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            showAlert('参加者リストをダウンロードしました。', 'success');
+        }
+
+        // グループ分けアルゴリズム
+        function createGroups() {
+            if (participants.length < 8) {
+                showAlert('参加者が8名未満です。最低8名必要です。', 'error');
+                return;
+            }
+
+            // 性別ごとに分離
+            const males = participants.filter(p => p.gender === 'male');
+            const females = participants.filter(p => p.gender === 'female');
+
+            // シャッフル
+            shuffleArray(males);
+            shuffleArray(females);
+
+            // グループ初期化
+            groups = instruments.map((instrument, index) => ({
+                id: index,
+                name: instrument.name,
+                icon: instrument.icon,
+                members: []
+            }));
+
+            // 男女を均等に配分
+            const totalGroups = 8;
+            const malesPerGroup = Math.floor(males.length / totalGroups);
+            const femalesPerGroup = Math.floor(females.length / totalGroups);
+            const extraMales = males.length % totalGroups;
+            const extraFemales = females.length % totalGroups;
+
+            let maleIndex = 0;
+            let femaleIndex = 0;
+
+            // 各グループに基本人数を配分
+            for (let i = 0; i < totalGroups; i++) {
+                // 男子を配分
+                for (let j = 0; j < malesPerGroup; j++) {
+                    if (maleIndex < males.length) {
+                        groups[i].members.push(males[maleIndex++]);
+                    }
+                }
+
+                // 女子を配分
+                for (let j = 0; j < femalesPerGroup; j++) {
+                    if (femaleIndex < females.length) {
+                        groups[i].members.push(females[femaleIndex++]);
+                    }
+                }
+            }
+
+            // 余った参加者を配分
+            for (let i = 0; i < extraMales; i++) {
+                if (maleIndex < males.length) {
+                    groups[i].members.push(males[maleIndex++]);
+                }
+            }
+
+            for (let i = 0; i < extraFemales; i++) {
+                if (femaleIndex < females.length) {
+                    groups[i].members.push(females[femaleIndex++]);
+                }
+            }
+
+            // 各グループ内でシャッフル
+            groups.forEach(group => shuffleArray(group.members));
+
+            displayGroups();
+            showAlert('グループ分けが完了しました！', 'success');
+        }
+
+        // 配列シャッフル（Fisher-Yates）
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // グループ表示
+        function displayGroups() {
+            const container = document.getElementById('groupsDisplay');
+            const groupsContainer = document.getElementById('groupsContainer');
+            
+            groupsContainer.classList.remove('hidden');
+            document.getElementById('exportBtn').style.display = 'inline-block';
+
+            container.innerHTML = groups.map(group => {
+                const males = group.members.filter(m => m.gender === 'male').length;
+                const females = group.members.filter(m => m.gender === 'female').length;
+                const total = group.members.length;
+
+                return `
+                    <div class="group-card">
+                        <div class="group-header">
+                            <div class="group-icon">${group.icon}</div>
+                            <div class="group-title">${group.name}グループ</div>
+                        </div>
+                        <div class="group-stats">
+                            <span class="group-stat stat-total">合計 ${total}名</span>
+                            <span class="group-stat stat-male">男子 ${males}名</span>
+                            <span class="group-stat stat-female">女子 ${females}名</span>
+                        </div>
+                        <ul class="group-members">
+                            ${group.members.map(member => `
+                                <li>
+                                    <span>${member.name}</span>
+                                    <span class="gender-badge ${member.gender === 'male' ? 'gender-male' : 'gender-female'}">
+                                        ${member.gender === 'male' ? '男子' : '女子'}
+                                    </span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 結果エクスポート
+        function exportResults() {
+            if (groups.length === 0) {
+                showAlert('グループ分けを実行してからエクスポートしてください。', 'error');
+                return;
+            }
+
+            let csvContent = 'グループ名,参加者名,性別\n';
+            
+            groups.forEach(group => {
+                group.members.forEach(member => {
+                    csvContent += `${group.name}グループ,${member.name},${member.gender === 'male' ? '男子' : '女子'}\n`;
+                });
+            });
+
+            // BOM付きUTF-8でエクスポート（Excel対応）
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const blob = new Blob([bom, csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `理科実験グループ分け_${new Date().toLocaleDateString('ja-JP')}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            showAlert('グループ分け結果をダウンロードしました。', 'success');
+        }
+
+        // すべてリセット
+        function resetAll() {
+            if (confirm('すべてのデータをリセットしますか？')) {
+                participants = [];
+                groups = [];
+                
+                updateParticipantsList();
+                updateStats();
+                
+                document.getElementById('groupsContainer').classList.add('hidden');
+                document.getElementById('exportBtn').style.display = 'none';
+                
+                showAlert('すべてのデータがリセットされました。', 'warning');
+            }
+        }
+
+        // Enterキーでの登録
+        document.addEventListener('DOMContentLoaded', function() {
+            const nameInput = document.getElementById('studentName');
+            nameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addParticipant();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
